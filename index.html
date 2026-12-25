@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giza Prayer Times</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#10406b">
+<meta name="claude:search" content="Prayer times for Giza Governorate, Egypt, with a countdown to the next prayer. A sky above the pyramids changes color through the day, with a moving sun or moon. Lists Fajr, sunrise, Dhuhr, Asr, Maghrib and Isha in English and Arabic, like a salah or adhan timetable. Includes a Hijri and Gregorian month calendar showing the times for any day.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f7;--ink:#14283a;--soft:#5a6e7c;--line:#d9e2e6;--hi:#fbefd2;--gold:#a86f08;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1724;--ink:#eaf1f5;--soft:#93a9ba;--line:#1e3244;--hi:#2b2a1f;--gold:#f2c15b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1724;--ink:#eaf1f5;--soft:#93a9ba;--line:#1e3244;--hi:#2b2a1f;--gold:#f2c15b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,sans-serif}
+main{max-width:27rem;margin:auto;padding:1rem}
+.sky{position:relative;border-radius:11rem 11rem 1.25rem 1.25rem;overflow:hidden;color:#fff;text-align:center;background:linear-gradient(var(--a),var(--b));--a:#10406b;--b:#3b7ea6}
+.sky.night{--a:#070d22;--b:#23335c}
+.sky.dawn{--a:#24214f;--b:#a8607a}
+.sky.gold{--a:#284a6e;--b:#b9772f}
+.sky.dusk{--a:#2a1b4a;--b:#b4503c}
+.text{position:relative;z-index:1;padding:3rem 1rem 0;text-shadow:0 1px 8px #0006}
+.ar{font-family:Amiri,serif;font-size:2.4rem;line-height:1.4}
+#label{font-weight:300;font-size:.9rem}
+#count{font-size:3rem;font-weight:300;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;margin-top:-1.5rem}
+.star{display:none}.night .star,.dawn .star{display:block}
+header{display:flex;justify-content:space-between;gap:1rem;margin:1.25rem .5rem .5rem}
+h1{font-size:1rem;font-weight:600;margin:0}
+#date,footer{color:var(--soft);font-size:.8rem;font-weight:300}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto 5.5rem;align-items:center;gap:.75rem;padding:.65rem .75rem;border-bottom:1px solid var(--line)}
+li .a{font-family:Amiri,serif;font-size:1.25rem}
+li b{text-align:end;font-weight:400;font-variant-numeric:tabular-nums}
+li.past{color:var(--soft)}
+li.on{background:var(--hi);color:var(--gold);border-color:transparent;border-radius:2rem}
+li.on b{font-weight:600}
+#hijri{margin:0 .5rem .5rem;font-family:Amiri,serif;font-size:1.3rem;color:var(--gold);text-align:right}
+#cal{margin-top:1.5rem}
+.nav{display:flex;align-items:center;gap:.25rem;text-align:center}
+.nav div{flex:1;font-weight:600;font-size:.95rem}
+.nav small{display:block;font-family:Amiri,serif;font-size:1rem;color:var(--gold)}
+#cal button{font:inherit;color:inherit;background:none;border:0;border-radius:.6rem;cursor:pointer;min-width:2rem;min-height:2.6rem;padding:.2rem}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin:.5rem 0}
+#grid i{font-style:normal;font-size:.7rem;color:var(--soft)}
+#grid button small{display:block;font-size:.65rem;color:var(--soft)}
+#cal #grid .today{background:var(--hi);color:var(--gold)}
+#cal #grid .sel{box-shadow:inset 0 0 0 2px var(--gold)}
+#detail{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center;font-size:.85rem}
+#detail p{grid-column:1/-1;margin:0;color:var(--soft)}
+#remind,#notify{display:block;width:100%;margin-top:1rem;padding:.85rem;border:0;border-radius:2rem;background:var(--ink);color:var(--bg);font:600 .95rem Alexandria,system-ui,sans-serif;cursor:pointer}
+footer{margin:1rem .5rem}
+</style>
+</head>
+<body>
+<main>
+<section class="sky" id="sky">
+<div class="text">
+<div class="ar" id="arname" lang="ar"></div>
+<div id="label"></div>
+<div id="count"></div>
+</div>
+<svg viewBox="0 0 300 170" aria-hidden="true">
+<g fill="#fff"><circle class="star" cx="30" cy="30" r="1.2"/><circle class="star" cx="72" cy="62" r=".9"/><circle class="star" cx="236" cy="24" r="1"/><circle class="star" cx="270" cy="70" r="1.3"/><circle class="star" cx="160" cy="12" r=".8"/></g>
+<circle id="orb" r="11"/>
+<path d="M25 150 L88 72 L151 150Z" fill="#c99a5b"/><path d="M88 72 L151 150 H104Z" fill="#8d673c"/>
+<path d="M112 150 L184 58 L256 150Z" fill="#dcae6c"/><path d="M184 58 L256 150 H203Z" fill="#9a7042"/>
+<path d="M224 150 L260 108 L296 150Z" fill="#b88a50"/><path d="M260 108 L296 150 H269Z" fill="#7e5b35"/>
+<path d="M0 150 Q75 138 150 150 T300 146 V170 H0Z" fill="#5c4329"/>
+</svg>
+</section>
+<header><h1>Giza Governorate</h1><span id="date"></span></header>
+<div id="hijri" lang="ar" dir="rtl"></div>
+<ul id="list"></ul>
+<section id="cal">
+<div class="nav">
+<button data-m="-12" aria-label="Previous year">«</button><button data-m="-1" aria-label="Previous month">‹</button>
+<div><span id="month"></span><small id="hmonth" dir="rtl"></small></div>
+<button data-m="1" aria-label="Next month">›</button><button data-m="12" aria-label="Next year">»</button>
+</div>
+<div id="grid"></div>
+<div id="detail"></div>
+</section>
+<button id="remind">Add 30 days of reminders</button>
+<button id="notify">Turn on notifications</button>
+<footer>Egyptian General Authority of Survey method, calculated for Giza city. Times can differ slightly from your mosque’s adhan.</footer>
+</main>
+<script>
+const LAT=30.0131,LNG=31.2089,TZ='Africa/Cairo';
+const names=[['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R),fix=(a,n)=>((a%n)+n)%n;
+function day(offset){
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
+  return Date.UTC(p[0],p[1]-1,p[2]+offset);
+}
+function times(base){
+  const d=base/864e5+2440587.5+0.5-LNG/360-2451545;
+  const g=fix(357.529+0.98560028*d,360),q=fix(280.459+0.98564736*d,360);
+  const L=q+1.915*sin(g)+0.02*sin(2*g),e=23.439-0.00000036*d;
+  const ra=fix(Math.atan2(cos(e)*sin(L),cos(L))/R/15,24);
+  let eq=q/15-ra; if(eq>12)eq-=24; if(eq<-12)eq+=24;
+  const dec=Math.asin(sin(e)*sin(L))/R,noon=12-LNG/15-eq;
+  const T=a=>Math.acos((-sin(a)-sin(dec)*sin(LAT))/(cos(dec)*cos(LAT)))/R/15;
+  const asr=Math.atan(1/(1+Math.tan(Math.abs(LAT-dec)*R)))/R;
+  return [noon-T(19.5),noon-T(.833),noon,noon+T(-asr),noon+T(.833),noon+T(17.5)]
+    .map(h=>Math.round((base+h*36e5)/6e4)*6e4);
+}
+const fmt=t=>new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(t);
+const $=id=>document.getElementById(id);
+const hf=(t,o)=>new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{timeZone:'UTC',...o}).format(t);
+const gf=(t,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(t);
+const full={day:'numeric',month:'long',year:'numeric'},my={month:'long',year:'numeric'};
+let seen,sel,view;
+function draw(){
+  const v=new Date(view),y=v.getUTCFullYear(),m=v.getUTCMonth(),last=Date.UTC(y,m+1,0);
+  $('month').textContent=gf(view,my);
+  const a=hf(view,my),b=hf(last,my);
+  $('hmonth').textContent=a===b?a:a+' – '+b;
+  let g=['Sa','Su','Mo','Tu','We','Th','Fr'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat((v.getUTCDay()+1)%7);
+  for(let t=view;t<=last;t+=864e5)g+=`<button data-t="${t}" class="${t===seen?'today':''} ${t===sel?'sel':''}">${new Date(t).getUTCDate()}<small>${hf(t,{day:'numeric'})}</small></button>`;
+  $('grid').innerHTML=g;
+  $('detail').innerHTML=`<p>${gf(sel,full)}<br><span dir="rtl" lang="ar">${hf(sel,full)}</span></p>`+times(sel).map((t,k)=>`<div>${names[k][0]}<br><b>${fmt(t)}</b></div>`).join('');
+}
+$('cal').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t)sel=+b.dataset.t;
+  else{const v=new Date(view);view=Date.UTC(v.getUTCFullYear(),v.getUTCMonth()+ +b.dataset.m,1);sel=view;}
+  draw();
+};
+function tick(){
+  const now=Date.now(),base=day(0),t=times(base);
+  const friday=new Date(base).getUTCDay()===5;
+  let i=t.findIndex((x,k)=>k!==1&&x>now),target=t[i];
+  if(i<0){i=0;target=times(day(1))[0];}
+  const nm=k=>k===2&&friday?['Jumu’ah','الجمعة']:names[k];
+  $('date').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short'}).format(now);
+  if(seen!==base){seen=sel=base;const d=new Date(base);view=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);$('hijri').textContent=hf(base,full);draw();}
+  $('arname').textContent=nm(i)[1];
+  $('label').textContent=nm(i)[0]+' at '+fmt(target)+', in';
+  const s=Math.max(0,Math.floor((target-now)/1000));
+  $('count').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+  $('sky').className='sky '+(now<t[0]||now>=t[5]?'night':now<t[1]?'dawn':now<t[3]?'':now<t[4]?'gold':'dusk');
+  const list=t.map((x,k)=>`<li class="${k===i?'on':x<=now?'past':''}"><span>${nm(k)[0]}</span><span class="a" lang="ar">${nm(k)[1]}</span><b>${fmt(x)}</b></li>`).join('');
+  if($('list').dataset.v!==list){$('list').innerHTML=list;$('list').dataset.v=list;}
+  const isDay=now>=t[1]&&now<t[4];
+  let f;
+  if(isDay)f=(now-t[1])/(t[4]-t[1]);
+  else{const start=now>=t[4]?t[4]:times(day(-1))[4],end=now>=t[4]?times(day(1))[1]:t[1];f=(now-start)/(end-start);}
+  $('orb').setAttribute('cx',20+260*f);
+  $('orb').setAttribute('cy',100-260*f*(1-f));
+  $('orb').setAttribute('fill',isDay?'#ffd45c':'#e8edff');
+}
+$('remind').onclick=()=>{
+  const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d{3}/g,''),now=Date.now();
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Giza Prayer Times//EN'];
+  for(let n=0;n<30;n++){
+    const base=day(n),fri=new Date(base).getUTCDay()===5;
+    times(base).forEach((t,k)=>{
+      if(k===1||t<=now)return;
+      const name=k===2&&fri?'Jumu’ah':names[k][0];
+      out.push('BEGIN:VEVENT','UID:giza-'+z(base).slice(0,8)+'-'+k+'@prayer','DTSTAMP:'+z(now),'DTSTART:'+z(t),'DURATION:PT10M','SUMMARY:'+name+' prayer','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+name+' prayer','TRIGGER:PT0M','END:VALARM','END:VEVENT');
+    });
+  }
+  out.push('END:VCALENDAR');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out.join('\r\n')],{type:'text/calendar'}));
+  a.download='giza-prayers.ics';document.body.append(a);a.click();a.remove();
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+let last=Date.now();
+function alerts(){
+  const now=Date.now();
+  if(window.Notification&&Notification.permission==='granted')times(day(0)).forEach((t,k)=>{
+    if(k!==1&&last<t&&now>=t&&now-t<6e5)navigator.serviceWorker.ready.then(r=>r.showNotification(names[k][0]+' prayer',{body:names[k][1]+' '+fmt(t),icon:'icon-192.png'}));
+  });
+  last=now;
+}
+const state=()=>{if(window.Notification&&Notification.permission==='granted')$('notify').textContent='Notifications are on';};
+$('notify').onclick=()=>{
+  if(!window.Notification){$('notify').textContent='Add to Home Screen first, then try again';return;}
+  Notification.requestPermission().then(state);
+};
+state();setInterval(alerts,1000);
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
